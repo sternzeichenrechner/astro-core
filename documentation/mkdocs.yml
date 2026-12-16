@@ -1,0 +1,15 @@
+site_name: astro-core
+site_description: Birth charts, Moon phases and historical time zones in TypeScript
+site_url: https://sternzeichenrechner-astro-core.readthedocs.io/
+repo_url: https://github.com/sternzeichenrechner/astro-core
+edit_uri: ""
+docs_dir: docs
+theme:
+  name: readthedocs
+  locale: en
+nav:
+  - Start: index.markdown
+  - Clock time before 1970: time-zones.markdown
+  - Houses near the poles: houses.markdown
+  - A worked example: example.markdown
+  - Accuracy: accuracy.markdown
