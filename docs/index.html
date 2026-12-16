@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>astro-core demo: one clock time, two instants</title>
+<meta name="description" content="Try the astro-core library: pick a place, a date and a clock time, see the historical UTC offset, the Moon phase and the birth chart positions.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Newsreader;src:url(assets/newsreader.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:Hanken;src:url(assets/hanken-grotesk.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;background:#F7F4EE;color:#16161B;font:17px/1.55 Hanken,Arial,sans-serif}
+main,header>div,footer{max-width:66rem;margin:auto;padding:0 1.25rem}
+header{background:#131C3A;color:#F7F4EE;padding:2.2rem 0 2rem}
+header p{max-width:40em;margin:.6rem 0 0;color:#C5CDE2}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:560;line-height:1.12;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.9rem)}h2{font-size:1.5rem;margin-bottom:.7rem}
+a{color:#243B7A}header a{color:#fff}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem;padding:1.6rem 0 .9rem}
+label{font-weight:600;font-size:.95rem}
+select,input{display:block;width:100%;height:3rem;margin-top:.3rem;padding:0 .7rem;border:1px solid #857760;border-radius:2px;background:#fff;font:inherit}
+.try{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin:0 0 1.8rem}
+.try button{border:0;background:none;padding:.5rem 0;font:inherit;color:#243B7A;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.res{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid #16161B}
+.res>section{padding:1.3rem 1.8rem 1.6rem 0}.res>section+section{padding-left:1.8rem;border-left:1px solid #DDD6CA}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1.2rem;margin:0}dt{color:#45423D}dd{margin:0;font-variant-numeric:tabular-nums}
+.big{font:560 2rem/1.1 Newsreader,Georgia,serif}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.36rem .5rem .36rem 0;border-bottom:1px solid #DDD6CA}tbody th{font-weight:500}
+svg{display:block;width:88px;height:88px;margin:1.3rem 0 .4rem}
+pre{background:#fff;border:1px solid #DDD6CA;padding:1.1rem;overflow:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0}
+footer{padding:1.6rem 1.25rem 3rem;font-size:.97rem}footer li{margin:.25rem 0}
+.code{padding:1.5rem 0 0;border-top:1px solid #DDD6CA}
+@media(max-width:46rem){.res{grid-template-columns:1fr}.res>section+section{padding-left:0;border-left:0;border-top:1px solid #DDD6CA}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>One clock time, two instants</h1>
+<p>In June 1945 noon in Dresden came an hour before noon in Munich. Time zone databases file both cities under Berlin, so the difference gets lost. This page runs <a href="https://github.com/sternzeichenrechner/astro-core">astro-core</a> in your browser and shows which offset it uses and what follows from it.</p>
+</div></header>
+<main>
+<form onsubmit="return false">
+<label>Place<select id="city"></select></label>
+<label>Date<input id="date" type="date" value="1945-06-01" min="1850-01-01" max="2100-12-31"></label>
+<label>Clock time there<input id="time" type="time" value="12:00"></label>
+</form>
+<div class="try">
+<button type="button" data-set="Munich|1945-06-01|12:00">Munich, June 1945</button>
+<button type="button" data-set="Dresden|1945-06-01|12:00">Dresden, June 1945</button>
+<button type="button" data-set="Amsterdam|1937-03-10|09:15">Amsterdam, March 1937</button>
+<button type="button" data-set="Stockholm|1946-07-01|12:00">Stockholm, July 1946</button>
+<button type="button" data-set="Tromsø|1990-06-01|12:00">Tromsø, north of the polar circle</button>
+</div>
+<div class="res">
+<section>
+<h2>The moment</h2>
+<dl>
+<dt>Offset used</dt><dd class="big" id="off"></dd>
+<dt>In world time</dt><dd id="utc"></dd>
+<dt>Your browser says</dt><dd id="intl"></dd>
+</dl>
+<p id="verdict"></p>
+<svg viewBox="-1.08 -1.08 2.16 2.16" role="img" aria-label="Moon phase"><circle r="1" fill="#131C3A"/><path id="lit" fill="#E9BE62"/><circle r="1" fill="none" stroke="#131C3A" stroke-width=".04"/></svg>
+<div id="moon"></div>
+</section>
+<section>
+<h2>Positions</h2>
+<table><thead><tr><th>Point</th><th>Longitude</th><th>House</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<p id="sys"></p>
+</section>
+</div>
+<section class="code"><h2>The same call in code</h2><pre><code id="src"></code></pre></section>
+</main>
+<footer>
+<ul>
+<li><a href="https://sternzeichenrechner.de/geburtshoroskop-berechnen">Birth chart calculator in German</a> with place search and the drawn chart, built on the same calculation</li>
+<li><a href="https://sternzeichenrechner.de/mondkalender-2027">Moon calendar 2027</a>, German, one printable page per month</li>
+<li><a href="https://sternzeichenrechner.de/daten/validierung">How the results compare</a> with the Swiss Ephemeris in 3,000 test charts</li>
+</ul>
+<p>Astrological terms are conventions here. The page computes positions and makes no claim about their meaning. Nothing you type leaves your browser.<br>MIT licence, <a href="https://sternzeichenrechner.de">Sternzeichenrechner.de</a>. Fonts Newsreader and Hanken Grotesk, OFL.</p>
+</footer>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
