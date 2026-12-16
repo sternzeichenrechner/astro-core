@@ -1,0 +1,75 @@
+{
+  "name": "@sternzeichenrechner/astro-core",
+  "version": "1.0.0",
+  "description": "Birth charts, Moon phases, eclipses and historical time zones in TypeScript. Own build of the IANA tz database with the pre-1970 history that browsers leave out.",
+  "keywords": [
+    "astronomy",
+    "ephemeris",
+    "moon-phase",
+    "astrology",
+    "birth-chart",
+    "ascendant",
+    "houses",
+    "timezone",
+    "tzdata",
+    "backzone",
+    "eclipse"
+  ],
+  "homepage": "https://sternzeichenrechner.de/geburtshoroskop-berechnen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sternzeichenrechner/astro-core.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sternzeichenrechner/astro-core/issues"
+  },
+  "license": "MIT",
+  "author": "Sternzeichenrechner.de <kontakt@sternzeichenrechner.de> (https://sternzeichenrechner.de/methodik)",
+  "type": "module",
+  "sideEffects": [
+    "./dist/src/time/tzdata-full.js",
+    "./src/time/tzdata-full.ts",
+    "./docs/demo.ts"
+  ],
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./tzdata": {
+      "types": "./dist/src/time/tzdata-full.d.ts",
+      "default": "./dist/src/time/tzdata-full.js"
+    },
+    "./tzdata.json": "./dist/data/tzdata.json"
+  },
+  "files": [
+    "dist",
+    "README.markdown",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20.10"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "demo": "esbuild docs/demo.ts --bundle --format=esm --minify --outfile=docs/demo.js",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
+  }
+}

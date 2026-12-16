@@ -1,0 +1,21 @@
+{
+  "name": "@sternzeichenrechner/astro-core",
+  "version": "1.0.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tzdata": "./src/time/tzdata-full.ts"
+  },
+  "imports": {
+    "astronomy-engine": "npm:astronomy-engine@2.1.19"
+  },
+  "publish": {
+    "include": [
+      "src/**/*.ts",
+      "data/tzdata.json",
+      "README.markdown",
+      "LICENSE",
+      "NOTICE"
+    ]
+  }
+}

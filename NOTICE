@@ -1,0 +1,6 @@
+data/tzdata.json is compiled from the IANA time zone database, release 2026f, including the file
+"backzone". The database is in the public domain, https://www.iana.org/time-zones. The zone
+"Europe/Berlin~West" is an addition of this package and not an IANA name.
+
+Planet, Sun and Moon positions come from Astronomy Engine 2.1.19 by Don Cross (MIT),
+https://github.com/cosinekitty/astronomy.
